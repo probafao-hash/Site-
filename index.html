@@ -1,0 +1,381 @@
+
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JHONATA PLAY</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:white;font-family:Arial}
+header{background:#080808;padding:15px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:2px solid red}
+.logo{font-size:24px;font-weight:bold;color:#ff2525}
+header input{flex:1;min-width:150px}
+input{padding:12px;background:#252525;color:white;border:1px solid #444;border-radius:7px;max-width:100%}
+button{background:#e60000;color:white;border:0;padding:11px 15px;border-radius:7px;cursor:pointer;font-weight:bold;margin:3px}
+button:hover{background:#b90000}
+nav{background:#191919;padding:10px;display:flex;gap:7px;flex-wrap:wrap}
+main{padding:18px}
+.pagina{display:none}
+.pagina.ativa{display:block}
+.cartao{background:#202020;padding:18px;border-radius:12px;margin-bottom:18px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
+.video-card{background:#202020;padding:10px;border-radius:10px;min-width:0}
+.video-card video{width:100%;height:115px;object-fit:cover;background:#000;border-radius:7px}
+.video-card h3{font-size:15px;overflow-wrap:anywhere}
+.foto{width:105px;height:105px;border-radius:50%;object-fit:cover;border:3px solid red;background:#333}
+.perfil{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.inscritos{font-size:28px;color:#ff3030;font-weight:bold}
+.botao-foto{display:inline-block;background:#e60000;padding:12px;border-radius:7px;cursor:pointer}
+#videoLive{width:100%;max-width:600px;background:#000;border-radius:10px}
+small{color:#bbb}
+a{color:#ff5555}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">▶ JHONATA PLAY</div>
+  <input id="pesquisa" placeholder="Pesquisar vídeos..." oninput="mostrarVideos()">
+  <button onclick="abrir('login')">👤 Conta</button>
+</header>
+
+<nav>
+  <button onclick="abrir('inicio')">🏠 Início</button>
+  <button onclick="abrir('canal')">👤 Meu canal</button>
+  <button onclick="abrir('publicar')">🎬 Publicar</button>
+  <button onclick="abrir('live')">🔴 Fazer LIVE</button>
+  <button onclick="abrir('login')">➕ Criar outra conta</button>
+</nav>
+
+<main>
+
+<section id="inicio" class="pagina ativa">
+  <div class="cartao">
+    <div class="perfil">
+      <img class="foto" id="fotoInicio"
+      src="https://placehold.co/150x150?text=JO">
+      <div>
+        <h2>JhonataOfficial</h2>
+        <div class="inscritos">30 milhões</div>
+        <b>DE INSCRITOS</b>
+        <p><a href="https://www.youtube.com/@JhonataOfficial" target="_blank">Visitar canal no YouTube</a></p>
+      </div>
+    </div>
+  </div>
+  <h2>Vídeos publicados</h2>
+  <div class="grade" id="listaVideos"></div>
+</section>
+
+<section id="login" class="pagina">
+  <div class="cartao">
+    <h2>👤 Sua conta JHONATA PLAY</h2>
+    <p>Entre na sua conta ou crie outra gratuitamente.</p>
+    <input id="nomeUsuario" placeholder="Nome de usuário">
+    <br><br>
+    <input id="senhaUsuario" type="password" placeholder="Senha">
+    <br><br>
+    <button onclick="entrar()">ENTRAR</button>
+    <button onclick="criarConta()">CRIAR OUTRA CONTA</button>
+    <p id="mensagemLogin"></p>
+    <hr>
+    <h3>Trocar de conta</h3>
+    <div id="listaContas"></div>
+    <br>
+    <button onclick="sair()">🚪 Sair da conta atual</button>
+  </div>
+</section>
+
+<section id="canal" class="pagina">
+  <div class="cartao">
+    <h2>Meu canal</h2>
+    <div class="perfil">
+      <img class="foto" id="fotoCanal"
+      src="https://placehold.co/150x150?text=Perfil">
+      <div>
+        <h2 id="nomeCanal">Visitante</h2>
+        <p id="contadorCanal">Seu canal</p>
+      </div>
+    </div>
+    <br>
+    <label class="botao-foto" for="novaFoto">📷 Trocar foto de perfil</label>
+    <input type="file" id="novaFoto" accept="image/*" hidden onchange="trocarFoto(event)">
+    <p><small>Escolha uma foto do seu computador.</small></p>
+    <button onclick="abrir('publicar')">🎬 Publicar vídeo</button>
+    <button onclick="abrir('login')">🔄 Trocar conta</button>
+  </div>
+  <h2>Meus vídeos</h2>
+  <div class="grade" id="meusVideos"></div>
+</section>
+
+<section id="publicar" class="pagina">
+  <div class="cartao">
+    <h2>🎬 Publicar vídeo</h2>
+    <input id="tituloVideo" placeholder="Título do vídeo">
+    <br><br>
+    <input id="arquivoVideo" type="file" accept="video/*">
+    <br><br>
+    <button onclick="publicarVideo()">PUBLICAR AGORA</button>
+    <p id="mensagemVideo"></p>
+  </div>
+</section>
+
+<section id="live" class="pagina">
+  <div class="cartao">
+    <h2>🔴 Fazer uma LIVE</h2>
+    <input id="tituloLive" placeholder="Título da LIVE">
+    <br><br>
+    <video id="videoLive" autoplay muted playsinline></video>
+    <br><br>
+    <button onclick="iniciarLive()">🔴 INICIAR LIVE</button>
+    <button onclick="encerrarLive()">ENCERRAR LIVE</button>
+    <p id="statusLive">LIVE desligada</p>
+    <small>Esta versão mostra a prévia da câmera. Para transmitir para outros usuários, é necessário um servidor de transmissão.</small>
+  </div>
+</section>
+
+</main>
+
+<script>
+let usuario = localStorage.getItem("jplay_usuario") || "";
+let contas = JSON.parse(localStorage.getItem("jplay_contas") || "[]");
+let videos = JSON.parse(localStorage.getItem("jplay_videos") || "[]");
+let transmissao = null;
+
+function salvarContas(){
+  localStorage.setItem("jplay_contas",JSON.stringify(contas));
+}
+
+function abrir(id){
+  document.querySelectorAll(".pagina").forEach(p=>p.classList.remove("ativa"));
+  document.getElementById(id).classList.add("ativa");
+  atualizarCanal();
+  mostrarVideos();
+  mostrarContas();
+}
+
+function criarConta(){
+  const nome=document.getElementById("nomeUsuario").value.trim();
+  const senha=document.getElementById("senhaUsuario").value;
+  const mensagem=document.getElementById("mensagemLogin");
+
+  if(!nome || !senha){
+    mensagem.textContent="Digite um nome e uma senha.";
+    return;
+  }
+
+  if(contas.some(c=>c.nome.toLowerCase()===nome.toLowerCase())){
+    mensagem.textContent="Essa conta já existe. Escolha outro nome.";
+    return;
+  }
+
+  contas.push({nome:nome,senha:senha,foto:""});
+  salvarContas();
+  usuario=nome;
+  localStorage.setItem("jplay_usuario",usuario);
+  mensagem.textContent="Conta criada com sucesso!";
+  document.getElementById("senhaUsuario").value="";
+  atualizarCanal();
+  abrir("inicio");
+}
+
+function entrar(){
+  const nome=document.getElementById("nomeUsuario").value.trim();
+  const senha=document.getElementById("senhaUsuario").value;
+  const mensagem=document.getElementById("mensagemLogin");
+
+  const conta=contas.find(c=>
+    c.nome.toLowerCase()===nome.toLowerCase() && c.senha===senha
+  );
+
+  if(!conta){
+    mensagem.textContent="Conta não encontrada ou senha incorreta.";
+    return;
+  }
+
+  usuario=conta.nome;
+  localStorage.setItem("jplay_usuario",usuario);
+  document.getElementById("senhaUsuario").value="";
+  atualizarCanal();
+  abrir("inicio");
+}
+
+function mostrarContas(){
+  const area=document.getElementById("listaContas");
+  if(!area)return;
+  area.innerHTML="";
+
+  contas.forEach(conta=>{
+    const botao=document.createElement("button");
+    botao.textContent="Entrar como "+conta.nome;
+    botao.onclick=()=>{
+      usuario=conta.nome;
+      localStorage.setItem("jplay_usuario",usuario);
+      atualizarCanal();
+      abrir("inicio");
+    };
+    area.appendChild(botao);
+  });
+}
+
+function sair(){
+  usuario="";
+  localStorage.removeItem("jplay_usuario");
+  atualizarCanal();
+  abrir("login");
+}
+
+function contaAtual(){
+  return contas.find(c=>c.nome===usuario);
+}
+
+function atualizarCanal(){
+  const conta=contaAtual();
+  document.getElementById("nomeCanal").textContent=usuario||"Visitante";
+
+  const foto=conta && conta.foto ? conta.foto :
+    "https://placehold.co/150x150?text=Perfil";
+
+  document.getElementById("fotoCanal").src=foto;
+  document.getElementById("fotoInicio").src=foto;
+
+  document.getElementById("contadorCanal").textContent=
+    usuario.toLowerCase()==="jhonataofficial"
+    ?"30 milhões de inscritos"
+    :"Canal JHONATA PLAY";
+}
+
+function trocarFoto(event){
+  const arquivo=event.target.files[0];
+  if(!usuario){
+    alert("Entre na sua conta primeiro.");
+    abrir("login");
+    return;
+  }
+  if(!arquivo || !arquivo.type.startsWith("image/"))return;
+
+  const leitor=new FileReader();
+  leitor.onload=function(e){
+    const conta=contaAtual();
+    if(!conta)return;
+    conta.foto=e.target.result;
+    salvarContas();
+    atualizarCanal();
+  };
+  leitor.readAsDataURL(arquivo);
+}
+
+function publicarVideo(){
+  if(!usuario){
+    alert("Entre na sua conta antes de publicar.");
+    abrir("login");
+    return;
+  }
+
+  const titulo=document.getElementById("tituloVideo").value.trim();
+  const arquivo=document.getElementById("arquivoVideo").files[0];
+
+  if(!titulo || !arquivo){
+    alert("Digite o título e escolha um vídeo.");
+    return;
+  }
+
+  const leitor=new FileReader();
+  leitor.onload=function(e){
+    videos.push({
+      titulo:titulo,
+      autor:usuario,
+      arquivo:e.target.result
+    });
+
+    try{
+      localStorage.setItem("jplay_videos",JSON.stringify(videos));
+      document.getElementById("mensagemVideo").textContent="Vídeo publicado!";
+      document.getElementById("tituloVideo").value="";
+      document.getElementById("arquivoVideo").value="";
+      mostrarVideos();
+    }catch(erro){
+      videos.pop();
+      alert("O vídeo é grande demais para o armazenamento do navegador.");
+    }
+  };
+  leitor.readAsDataURL(arquivo);
+}
+
+function criarCartao(video){
+  const card=document.createElement("div");
+  card.className="video-card";
+
+  const player=document.createElement("video");
+  player.controls=true;
+  player.src=video.arquivo;
+
+  const titulo=document.createElement("h3");
+  titulo.textContent=video.titulo;
+
+  const autor=document.createElement("small");
+  autor.textContent="Canal: "+video.autor;
+
+  const curtir=document.createElement("button");
+  curtir.textContent="👍 Curtir";
+  curtir.onclick=()=>curtir.textContent="👍 Curtido";
+
+  card.append(player,titulo,autor,document.createElement("br"),curtir);
+  return card;
+}
+
+function mostrarVideos(){
+  const lista=document.getElementById("listaVideos");
+  const meus=document.getElementById("meusVideos");
+  if(!lista || !meus)return;
+
+  lista.innerHTML="";
+  meus.innerHTML="";
+  const busca=document.getElementById("pesquisa").value.toLowerCase();
+
+  videos.forEach(video=>{
+    if(video.titulo.toLowerCase().includes(busca)){
+      lista.appendChild(criarCartao(video));
+    }
+    if(usuario && video.autor===usuario){
+      meus.appendChild(criarCartao(video));
+    }
+  });
+}
+
+async function iniciarLive(){
+  if(!usuario){
+    alert("Entre na sua conta primeiro.");
+    abrir("login");
+    return;
+  }
+
+  try{
+    transmissao=await navigator.mediaDevices.getUserMedia({
+      video:true,audio:true
+    });
+    document.getElementById("videoLive").srcObject=transmissao;
+    document.getElementById("statusLive").textContent=
+      "🔴 Prévia da câmera ativa!";
+  }catch(erro){
+    alert("Não foi possível acessar câmera e microfone. Verifique as permissões.");
+  }
+}
+
+function encerrarLive(){
+  if(transmissao){
+    transmissao.getTracks().forEach(t=>t.stop());
+    transmissao=null;
+  }
+  document.getElementById("videoLive").srcObject=null;
+  document.getElementById("statusLive").textContent="LIVE desligada";
+}
+
+atualizarCanal();
+mostrarVideos();
+mostrarContas();
+</script>
+
+</body>
+</html>
